@@ -125,7 +125,7 @@ function validationPromotion() {
 
     let valeurReduction = reduction.value;
     let valeurDateFin = dateFin.value;
-    
+
     if (valeurReduction === "" || valeurReduction < 1 || valeurReduction > 100) {
         errorReduction.textContent = "La réduction doit être entre 1 et 100 %";
         errorReduction.style.color = "red";
@@ -279,22 +279,22 @@ boutonSuivant.addEventListener("click", function () {
 
 });
 boutonSuivant2.addEventListener("click", function () {
+
     if (validationEtape2()) {
+
+        produitAcreer = recupererInformationsProduit();
+
+        afficherResumeProduit(produitAcreer);
 
         etape2.classList.add("d-none");
         etape3.classList.remove("d-none");
 
         steps[2].classList.add("active");
         progress2.style.width = "100%";
-
-    } else {
-        Swal.fire({
-            icon: "error",
-            title: "Options incomplètes",
-            text: "Veuillez vérifier les options du produit avant de continuer."
-        });
     }
+
 });
+
 boutonPrecedent2.addEventListener("click", function () {
     etape2.classList.add("d-none");
     etape1.classList.remove("d-none");
@@ -308,4 +308,132 @@ boutonPrecedent3.addEventListener("click", function () {
     steps[2].classList.remove("active");
     progress2.style.width = "0%";
 })
+
+let produitAcreer = null;
+
+function recupererInformationsProduit() {
+
+    // 1. Informations générales
+    const nom = NomProduit.value;
+    const prix = PrixProduit.value;
+    const desc = description.value;
+    const image = imageProduit.value;
+
+    // 2. Informations de promotion
+    let promotion = null;
+
+    if (promo.checked) {
+        promotion = {
+            reduction: reduction.value,
+            dateFin: dateFin.value
+        };
+    }
+
+    // 3. Fini du produit
+    const finiSelectionne = document.querySelector('input[name="fini"]:checked');
+    const fini = finiSelectionne.value;
+
+    // 4. Teintes disponibles
+    const teintes = [];
+
+    const listeTeintes = listTeint.querySelectorAll(".teinte-item");
+
+    listeTeintes.forEach(function (teinte) {
+
+        const nomTeinte = teinte.querySelector('[name="nom-teinte"]').value;
+        const couleur = teinte.querySelector('[name="couleur"]').value;
+
+        teintes.push({
+            nom: nomTeinte,
+            couleur: couleur
+        });
+
+    });
+
+    // 5. Types de peau
+    const peauxSelectionnees = document.querySelectorAll('input[name="type-peau"]:checked');
+
+    const typesPeauSelectionnes = [];
+
+    peauxSelectionnees.forEach(function (peau) {
+        typesPeauSelectionnes.push(peau.value);
+    });
+
+    // 6. Regrouper toutes les informations
+    const produit = {
+        nom: nom,
+        prix: prix,
+        description: desc,
+        image: image,
+        promotion: promotion,
+        fini: fini,
+        teintes: teintes,
+        typesPeau: typesPeauSelectionnes
+    };
+
+    return produit;
+}
+
+function afficherResumeProduit(produit) {
+
+    resumeProduit.innerHTML = `
+        <div class="card p-3 mb-3">
+            <h3>Informations générales</h3>
+
+            <p><strong>Nom :</strong> ${produit.nom}</p>
+            <p><strong>Prix :</strong> ${produit.prix} DH</p>
+            <p><strong>Description :</strong> ${produit.description}</p>
+            <img
+    src="${produit.image}"
+    alt="${produit.nom}"
+    width="150"
+    class="rounded mt-2"
+>
+        </div>
+
+        <div class="card p-3 mb-3">
+            <h3>Promotion</h3>
+            ${produit.promotion
+            ? `<p>Réduction : ${produit.promotion.reduction}%</p>
+                   <p>Date de fin : ${produit.promotion.dateFin}</p>`
+            : `<p>Aucune promotion</p>`
+        }
+        </div>
+
+        <div class="card p-3 mb-3">
+            <h3>Options du produit</h3>
+
+            <p><strong>Fini :</strong> ${produit.fini}</p>
+
+            <p><strong>Teintes :</strong></p>
+            <ul>
+                ${produit.teintes.map(function (teinte) {
+            return `<li>${teinte.nom} - ${teinte.couleur}</li>`;
+        }).join("")}
+            </ul>
+
+            <p><strong>Types de peau :</strong>
+                ${produit.typesPeau.join(", ")}
+            </p>
+        </div>
+    `;
+}
+
+formulaire.addEventListener("submit", function (event) {
+
+    event.preventDefault();
+
+    if (produitAcreer !== null) {
+
+        Swal.fire({
+            title: "Produit créé !",
+            text: "Votre produit a été créé avec succès.",
+            icon: "success",
+            confirmButtonText: "OK"
+        });
+
+    }
+
+});
+
 
