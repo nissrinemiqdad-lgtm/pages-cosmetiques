@@ -215,3 +215,163 @@ function calculTotal() {
 }
 
 affichage();
+
+const formulairePaiement = document.querySelector("#formulaire-paiement");
+
+const nom = document.querySelector("#nom");
+const prenom = document.querySelector("#prenom");
+const adresse = document.querySelector("#adresse");
+const email = document.querySelector("#email");
+
+const numeroCarte = document.querySelector("#numero-carte");
+const expiration = document.querySelector("#expiration");
+const cvv = document.querySelector("#cvv");
+
+
+const regexNom = /^[A-Za-zÀ-ÿ\s'-]+$/;
+const regexAdresse = /^[A-Za-zÀ-ÿ0-9\s,.'-]{5,100}$/;
+const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const regexNumeroCarte = /^\d{16}$/;
+const regexExpiration = /^(0[1-9]|1[0-2])\/\d{2}$/;
+const regexCVV = /^\d{3}$/;
+
+
+function validationNom() {
+    if (!regexNom.test(nom.value.trim())) {
+        document.querySelector("#erreur-nom").textContent = "Veuillez saisir un nom valide";
+        nom.style.border = "2px solid red";
+        return false;
+    } else {
+        document.querySelector("#erreur-nom").textContent = "";
+        nom.style.border = "2px solid green";
+        return true;
+    }
+}
+
+
+function validationPrenom() {
+    if (!regexNom.test(prenom.value.trim())) {
+        document.querySelector("#erreur-prenom").textContent = "Veuillez saisir un prénom valide";
+        prenom.style.border = "2px solid red";
+        return false;
+    } else {
+        document.querySelector("#erreur-prenom").textContent = "";
+        prenom.style.border = "2px solid green";
+        return true;
+    }
+}
+
+
+function validationAdresse() {
+    if (!regexAdresse.test(adresse.value.trim())) {
+        document.querySelector("#erreur-adresse").textContent = "Veuillez saisir une adresse valide (5 à 100 caractères)";
+        adresse.style.border = "2px solid red";
+        return false;
+    } else {
+        document.querySelector("#erreur-adresse").textContent = "";
+        adresse.style.border = "2px solid green";
+        return true;
+    }
+}
+
+
+
+function validationEmail() {
+    if (!regexEmail.test(email.value.trim())) {
+        document.querySelector("#erreur-email").textContent = "Veuillez saisir une adresse e-mail valide";
+        email.style.border = "2px solid red";
+        return false;
+    } else {
+        document.querySelector("#erreur-email").textContent = "";
+        email.style.border = "2px solid green";
+        return true;
+    }
+}
+
+
+function validationNumeroCarte() {
+    if (!regexNumeroCarte.test(numeroCarte.value.trim())) {
+        document.querySelector("#erreur-numero-carte").textContent = "Le numéro de carte doit contenir 16 chiffres";
+        numeroCarte.style.border = "2px solid red";
+        return false;
+    } else {
+        document.querySelector("#erreur-numero-carte").textContent = "";
+        numeroCarte.style.border = "2px solid green";
+        return true;
+    }
+}
+
+
+
+function validationExpiration() {
+    if (!regexExpiration.test(expiration.value.trim())) {
+        document.querySelector("#erreur-expiration").textContent = "Format invalide. Exemple : 05/28";
+        expiration.style.border = "2px solid red";
+        return false;
+    } else {
+        document.querySelector("#erreur-expiration").textContent = "";
+        expiration.style.border = "2px solid green";
+        return true;
+    }
+}
+
+
+function validationCVV() {
+    if (!regexCVV.test(cvv.value.trim())) {
+        document.querySelector("#erreur-cvv").textContent = "Le CVV doit contenir exactement 3 chiffres";
+        cvv.style.border = "2px solid red";
+        return false;
+    } else {
+        document.querySelector("#erreur-cvv").textContent = "";
+        cvv.style.border = "2px solid green";
+        return true;
+    }
+}
+
+nom.addEventListener("blur", validationNom);
+prenom.addEventListener("blur", validationPrenom);
+adresse.addEventListener("blur", validationAdresse);
+email.addEventListener("blur", validationEmail);
+numeroCarte.addEventListener("blur", validationNumeroCarte);
+expiration.addEventListener("blur", validationExpiration);
+cvv.addEventListener("blur", validationCVV);
+
+
+function validationPaiement() {
+    const nomValide = validationNom();
+    const prenomValide = validationPrenom();
+    const adresseValide = validationAdresse();
+    const emailValide = validationEmail();
+    const carteValide = validationNumeroCarte();
+    const expirationValide = validationExpiration();
+    const cvvValide = validationCVV();
+
+    return nomValide && prenomValide && adresseValide &&
+           emailValide && carteValide && expirationValide &&
+           cvvValide;
+}
+
+
+formulairePaiement.addEventListener("submit", function (event) {
+
+    if (!validationPaiement()) {
+        event.preventDefault();
+
+        Swal.fire({
+            icon: "error",
+            title: "Informations invalides",
+            text: "Veuillez vérifier les informations de paiement."
+        });
+
+    } else {
+        event.preventDefault();
+
+        Swal.fire({
+            icon: "success",
+            title: "Commande validée !",
+            text: "Vos informations de paiement sont correctes."
+        });
+    }
+
+});
+

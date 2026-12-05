@@ -103,16 +103,7 @@ function validationImage() {
     }
 }
 
-// validation etapes 1 :
-function validationEtape1() {
-    return (
-        validationNom() &
-        validationPrix() &
-        validationDescription() &
-        validationImage() &
-        validationPromotion()
-    );
-}
+
 
 // promotion :
 promo.addEventListener("change", function () {
@@ -134,6 +125,7 @@ function validationPromotion() {
 
     let valeurReduction = reduction.value;
     let valeurDateFin = dateFin.value;
+    
     if (valeurReduction === "" || valeurReduction < 1 || valeurReduction > 100) {
         errorReduction.textContent = "La réduction doit être entre 1 et 100 %";
         errorReduction.style.color = "red";
@@ -143,6 +135,7 @@ function validationPromotion() {
         errorReduction.textContent = "";
         reduction.style.border = "2px solid green";
     }
+
     const aujourdHui = new Date();
     const dateChoisie = new Date(valeurDateFin);
 
@@ -159,6 +152,16 @@ function validationPromotion() {
     }
     return true;
 
+}
+// validation etapes 1 :
+function validationEtape1() {
+    return (
+        validationNom() &
+        validationPrix() &
+        validationDescription() &
+        validationImage() &
+        validationPromotion()
+    );
 }
 
 // fini :
@@ -254,15 +257,6 @@ function validationEtape2() {
     )
 }
 
-// Resumé partie : 
-function afficherResume() {
-    resumeProduit.innerHTML = `
-        <h3>Informations générales</h3>
-        <p><strong>Nom :</strong> ${NomProduit.value}</p>
-        <p><strong>Prix :</strong> ${PrixProduit.value} DH</p>
-        <p><strong>Description :</strong> ${description.value}</p>
-    `;
-}
 
 // button etapes  :
 boutonSuivant.addEventListener("click", function () {
@@ -286,8 +280,6 @@ boutonSuivant.addEventListener("click", function () {
 });
 boutonSuivant2.addEventListener("click", function () {
     if (validationEtape2()) {
-
-        afficherResume();
 
         etape2.classList.add("d-none");
         etape3.classList.remove("d-none");
